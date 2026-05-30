@@ -1,3 +1,4 @@
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from . import views
@@ -34,10 +35,16 @@ urlpatterns = [
         name='challenge-join',
     ),
     path('explore/', views.explore, name='explore'),
+    path('explore/results/', views.explore_results, name='explore-results'),
     path('profile/', views.profile, name='profile'),
     path('feed/', views.feed, name='feed'),
     path('people/', views.people_search, name='people-search'),
     path('people/results/', views.people_search_results, name='people-search-results'),
     path('users/<str:username>/', views.user_profile, name='user-profile'),
+    path('following/', views.following, name='following'),
+    path('followers/', views.followers, name='followers'),
     path('users/<str:username>/follow/', views.follow_toggle, name='follow-toggle'),
+    path('logout/', LogoutView.as_view(next_page='/'), name='logout'),
+    path('signup/', views.signup, name='signup'),
+    path('login/', LoginView.as_view(template_name='challenges/login.html', next_page='dashboard'), name='login'),
 ]

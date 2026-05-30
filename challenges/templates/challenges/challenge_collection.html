@@ -5,7 +5,7 @@
 {% block content %}
 <section class="collection-header" aria-labelledby="collection-heading">
     <div>
-        <p class="eyebrow">{{ eyebrow }}</p>
+        <a class="eyebrow" href="{% url 'dashboard' %}" data-back>{{ eyebrow }}</a>
         <h1 id="collection-heading">{{ title }}</h1>
         <p>{{ description }}</p>
     </div>

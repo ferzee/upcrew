@@ -1,0 +1,38 @@
+{% extends "challenges/base.html" %}
+
+{% block title %}Following | Challenges{% endblock %}
+
+{% block content %}
+<div class="feed-header">
+    <a class="eyebrow" href="{% url 'profile' %}" data-back>Profile</a>
+    <h1>Following</h1>
+    <p>You are following {{ following_count }} people.</p>
+</div>
+
+{% if results %}
+    <div class="people-list">
+        {% for result in results %}
+            <article class="people-item">
+                <a class="people-item__info" href="{% url 'user-profile' username=result.user.username %}">
+                    <span class="people-avatar people-avatar--{{ result.accent }}" aria-hidden="true">{{ result.initials }}</span>
+                    <div>
+                        <h3>{{ result.user.name }}</h3>
+                        <p>@{{ result.user.username }}</p>
+                    </div>
+                </a>
+                <form method="post" action="{% url 'follow-toggle' username=result.user.username %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'following' %}">
+                    <button class="secondary-action follow-btn" type="submit">Unfollow</button>
+                </form>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <span class="empty-state__mark" aria-hidden="true"></span>
+        <h2>Not following anyone yet.</h2>
+        <p>Find people to follow and their challenges will show up in your feed.</p>
+    </div>
+{% endif %}
+{% endblock %}

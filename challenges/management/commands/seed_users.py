@@ -4,6 +4,7 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from challenges.badges import award_badges
 from challenges.models import Challenge, ChallengeParticipation, Follow, User
 
 USERS = [
@@ -277,4 +278,10 @@ class Command(BaseCommand):
                 follow_count += 1
 
         self.stdout.write(self.style.SUCCESS(f'Follows: {follow_count} created'))
+
+        # ── Badges ───────────────────────────────────────────────
+        for user in user_map.values():
+            award_badges(user)
+        self.stdout.write(self.style.SUCCESS('Badges awarded'))
+
         self.stdout.write(self.style.SUCCESS('Seed complete.'))

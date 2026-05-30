@@ -13,7 +13,7 @@
             <p class="follow-meta">
                 <a href="{% url 'feed' %}">{{ following_count }} following</a>
                 &nbsp;·&nbsp;
-                <span>{{ follower_count }} followers</span>
+                <a href="{% url 'followers' %}">{{ follower_count }} followers</a>
             </p>
         </div>
     </div>
@@ -25,22 +25,22 @@
 </section>
 
 <section class="profile-stats" aria-label="Profile stats">
-    <article class="stat-tile">
+    <a class="stat-tile" href="{% url 'challenge-list-active' %}">
         <span class="stat-value">{{ active_count }}</span>
         <span class="stat-label">Active</span>
-    </article>
-    <article class="stat-tile">
+    </a>
+    <a class="stat-tile" href="{% url 'challenge-list-completed' %}">
         <span class="stat-value">{{ completed_count }}</span>
         <span class="stat-label">Finished</span>
-    </article>
-    <article class="stat-tile">
+    </a>
+    <a class="stat-tile" href="{% url 'dashboard' %}">
         <span class="stat-value">{{ created_count }}</span>
         <span class="stat-label">Created</span>
-    </article>
-    <article class="stat-tile">
+    </a>
+    <a class="stat-tile" href="{% url 'challenge-list-shared' %}">
         <span class="stat-value">{{ shared_count }}</span>
         <span class="stat-label">Shared</span>
-    </article>
+    </a>
 </section>
 
 <section class="profile-layout">
@@ -49,7 +49,7 @@
             <div class="section-heading section-heading--compact">
                 <div>
                     <p class="eyebrow">Recent</p>
-                    <h2 id="wins-heading">Wins</h2>
+                    <h2 id="wins-heading">Recent wins</h2>
                 </div>
             </div>
 
@@ -62,6 +62,8 @@
                             <p>{{ win.meta }}</p>
                         </div>
                     </article>
+                {% empty %}
+                    <p class="empty-hint">Completed challenges will appear here.</p>
                 {% endfor %}
             </div>
         </section>
@@ -77,6 +79,8 @@
             <div class="badge-row">
                 {% for badge in badges %}
                     <span class="badge badge--{{ badge.tone }}">{{ badge.label }}</span>
+                {% empty %}
+                    <p class="empty-hint">Complete challenges to earn badges.</p>
                 {% endfor %}
             </div>
         </section>
@@ -97,22 +101,20 @@
                     {% if person.username %}
                         <a class="circle-person" href="{% url 'user-profile' username=person.username %}">
                             <span class="circle-avatar" aria-hidden="true">{{ person.initials }}</span>
-                            <div>
-                                <h3>{{ person.name }}</h3>
-                                <p>{{ person.count }}</p>
-                            </div>
+                            <h3>{{ person.name }}</h3>
                         </a>
                     {% else %}
                         <article class="circle-person">
                             <span class="circle-avatar" aria-hidden="true">{{ person.initials }}</span>
-                            <div>
-                                <h3>{{ person.name }}</h3>
-                                <p>{{ person.count }}</p>
-                            </div>
+                            <h3>{{ person.name }}</h3>
                         </article>
                     {% endif %}
                 {% endfor %}
             </div>
+
+            {% if following_has_more %}
+                <a class="secondary-action" href="{% url 'following' %}" style="margin-top: 12px;">See all</a>
+            {% endif %}
         </section>
 
         <section class="panel" aria-labelledby="preferences-heading">
@@ -137,6 +139,13 @@
                     <strong>19:30</strong>
                 </div>
             </div>
+
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'logout' %}" style="margin-top: 12px;">
+                {% csrf_token %}
+                <button class="secondary-action" type="submit" style="width: 100%;">Sign out</button>
+            </form>
+            {% endif %}
         </section>
     </div>
 </section>

@@ -1,0 +1,133 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign up | Challenges</title>
+    <link rel="stylesheet" href="{% static 'challenges/css/app.css' %}">
+</head>
+<body class="landing-body">
+<div class="landing-shell">
+
+    <header class="landing-nav">
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>Challenges</span>
+        </a>
+        <nav class="landing-nav__links">
+            <span>Already have an account? <a href="{% url 'login' %}" style="color: var(--green); font-weight: 800;">Sign in</a></span>
+        </nav>
+    </header>
+
+    <div class="auth-layout">
+        <div class="auth-card">
+            <div class="auth-card__header">
+                <p class="landing-eyebrow">Free forever</p>
+                <h1 class="auth-heading">Create your account</h1>
+                <p class="auth-sub">Set goals, track progress, and share challenges with people around you.</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="auth-fields">
+                    <div class="field-group">
+                        <label for="{{ form.display_name.id_for_label }}">Display name</label>
+                        {{ form.display_name }}
+                        {% if form.display_name.errors %}
+                            <ul class="errorlist">{% for e in form.display_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+
+                    <div class="field-group">
+                        <label for="{{ form.username.id_for_label }}">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% else %}
+                            <span class="field-hint">{{ form.username.help_text }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="field-group">
+                        <label for="{{ form.email.id_for_label }}">Email <span class="field-optional">(optional)</span></label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+
+                    <div class="field-group">
+                        <label for="{{ form.password1.id_for_label }}">Password</label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <ul class="errorlist">{% for e in form.password1.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% else %}
+                            <span class="field-hint">{{ form.password1.help_text }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="field-group">
+                        <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <ul class="errorlist">{% for e in form.password2.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button class="primary-action auth-submit" type="submit">Create account</button>
+            </form>
+        </div>
+
+        <div class="auth-aside" aria-hidden="true">
+            <article class="landing-mock-card landing-mock-card--green">
+                <div class="landing-mock-card__top">
+                    <div class="landing-mock-creator">
+                        <span class="landing-mock-avatar">SC</span>
+                        <div>
+                            <strong>Sarah Chen</strong>
+                            <span>3 participants</span>
+                        </div>
+                    </div>
+                    <span class="landing-mock-badge">Public</span>
+                </div>
+                <h3 class="landing-mock-title">Run 5 km every morning for 30 days</h3>
+                <div class="landing-mock-meta">
+                    <span>30 days</span>
+                    <span>12 days left</span>
+                    <span>2 done</span>
+                </div>
+                <div class="landing-mock-track">
+                    <div class="landing-mock-fill" style="width: 60%"></div>
+                </div>
+            </article>
+
+            <article class="landing-mock-card landing-mock-card--coral" style="margin-top: 12px;">
+                <div class="landing-mock-creator">
+                    <span class="landing-mock-avatar landing-mock-avatar--coral">JM</span>
+                    <div>
+                        <strong>Jake Morris</strong>
+                        <span>Solo</span>
+                    </div>
+                </div>
+                <h3 class="landing-mock-title">Read 20 pages every day</h3>
+                <div class="landing-mock-track landing-mock-track--sm" style="margin-top: 4px;">
+                    <div class="landing-mock-fill landing-mock-fill--coral" style="width: 38%"></div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

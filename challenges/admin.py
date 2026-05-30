@@ -1,7 +1,18 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Challenge, ChallengeParticipation, User
+from .models import Challenge, ChallengeParticipation, Follow, User, UserBadge
+
+
+@admin.action(description='Reopen selected completed participations')
+def reopen_participations(modeladmin, request, queryset):
+    updated = queryset.filter(
+        status=ChallengeParticipation.Status.COMPLETED,
+    ).update(
+        status=ChallengeParticipation.Status.IN_PROGRESS,
+        completed_at=None,
+    )
+    modeladmin.message_user(request, f'{updated} participation(s) reopened.')
 
 
 @admin.register(User)
@@ -40,6 +51,7 @@ class ChallengeAdmin(admin.ModelAdmin):
 
 @admin.register(ChallengeParticipation)
 class ChallengeParticipationAdmin(admin.ModelAdmin):
+    actions = (reopen_participations,)
     list_display = (
         'challenge',
         'user',
@@ -57,3 +69,25 @@ class ChallengeParticipationAdmin(admin.ModelAdmin):
     )
     autocomplete_fields = ('challenge', 'user', 'invited_by')
     readonly_fields = ('created_at', 'updated_at')
+
+
+@admin.register(UserBadge)
+class UserBadgeAdmin(admin.ModelAdmin):
+    list_display = ('user', 'slug', 'awarded_at')
+    list_filter = ('slug',)
+    search_fields = ('user__username', 'user__display_name', 'slug')
+    autocomplete_fields = ('user',)
+    readonly_fields = ('awarded_at',)
+
+
+@admin.register(Follow)
+class FollowAdmin(admin.ModelAdmin):
+    list_display = ('follower', 'following', 'created_at')
+    search_fields = (
+        'follower__username',
+        'follower__display_name',
+        'following__username',
+        'following__display_name',
+    )
+    autocomplete_fields = ('follower', 'following')
+    readonly_fields = ('created_at',)

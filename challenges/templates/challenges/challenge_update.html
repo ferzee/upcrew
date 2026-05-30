@@ -4,7 +4,7 @@
 
 {% block content %}
 <section class="form-header challenge-manage-header" aria-labelledby="update-heading">
-    <p class="eyebrow">Current challenge</p>
+    <a class="eyebrow" href="{% url 'dashboard' %}" data-back>Current challenge</a>
     <h1 id="update-heading">{{ challenge.title }}</h1>
     <p>Update your progress, log the result, or adjust the challenge details.</p>
 </section>
@@ -55,9 +55,15 @@
         <div class="form-actions">
             <a class="secondary-action" href="{% url 'dashboard' %}">Cancel</a>
             <div class="form-actions__buttons">
-                <button class="icon-action icon-action--complete" type="submit" name="action" value="mark_done" aria-label="Mark done">
-                    <span class="icon-check" aria-hidden="true"></span>
-                </button>
+                {% if participation.status == 'completed' %}
+                    <button class="secondary-action" type="submit" name="action" value="reopen">
+                        Reopen
+                    </button>
+                {% else %}
+                    <button class="icon-action icon-action--complete" type="submit" name="action" value="mark_done" aria-label="Mark done">
+                        <span class="icon-check" aria-hidden="true"></span>
+                    </button>
+                {% endif %}
                 <button class="icon-action icon-action--save" type="submit" name="action" value="save_progress" aria-label="Save progress">
                     <span class="icon-save" aria-hidden="true">
                         <span></span>

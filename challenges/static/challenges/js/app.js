@@ -25,6 +25,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Back navigation
+    document.querySelectorAll('[data-back]').forEach((link) => {
+        if (history.length > 1) {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                history.back();
+            });
+        }
+    });
+
     // Live people search
     const searchInput = document.querySelector('[data-live-search]');
     if (searchInput) {
@@ -38,9 +48,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const controller = new AbortController();
             activeRequest = controller;
 
+            const params = new URLSearchParams({ q: query });
+            const form = searchInput.closest('form');
+            if (form) {
+                form.querySelectorAll('input[type="hidden"]').forEach((hidden) => {
+                    params.set(hidden.name, hidden.value);
+                });
+            }
+
             resultsEl.dataset.loading = '';
             try {
-                const res = await fetch(`${resultsUrl}?q=${encodeURIComponent(query)}`, {
+                const res = await fetch(`${resultsUrl}?${params}`, {
                     signal: controller.signal,
                     headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 });
@@ -53,14 +71,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
+        const minLength = parseInt(searchInput.dataset.minLength ?? '2', 10);
+
         searchInput.addEventListener('input', () => {
             clearTimeout(debounceTimer);
             const query = searchInput.value.trim();
 
-            if (query.length < 2) {
-                resultsEl.innerHTML = '';
-                return;
-            }
+            if (query.length > 0 && query.length < minLength) return;
 
             debounceTimer = setTimeout(() => fetchResults(query), 250);
         });

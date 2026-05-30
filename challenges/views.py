@@ -1,14 +1,23 @@
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import ChallengeForm, ChallengeProgressForm
-from .models import Challenge, ChallengeParticipation, Follow, User
+from .badges import BADGE_MAP, BADGE_REGISTRY, award_badges
+from .forms import ChallengeForm, ChallengeProgressForm, SignUpForm
+from .models import Challenge, ChallengeParticipation, Follow, User, UserBadge
 
 
 def dashboard(request):
-    user = _current_or_demo_user(request)
+    if not request.user.is_authenticated:
+        public_count = Challenge.objects.filter(
+            visibility=Challenge.Visibility.PUBLIC,
+        ).count()
+        return render(request, 'challenges/landing.html', {'public_count': public_count})
+
+    user = request.user
     challenge_cards = _challenge_cards(user)
     counts = _challenge_counts(user)
 
@@ -23,12 +32,26 @@ def dashboard(request):
     return render(request, 'challenges/dashboard.html', context)
 
 
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
+    form = SignUpForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        login(request, user)
+        return redirect('dashboard')
+
+    return render(request, 'challenges/signup.html', {'form': form})
+
+
+@login_required
 def challenge_create(request):
     form = ChallengeForm(request.POST or None)
 
     if request.method == 'POST' and form.is_valid():
         challenge = form.save(commit=False)
-        challenge.creator = _current_or_demo_user(request)
+        challenge.creator = request.user
         challenge.save()
         ChallengeParticipation.objects.get_or_create(
             challenge=challenge,
@@ -37,6 +60,7 @@ def challenge_create(request):
                 'status': ChallengeParticipation.Status.IN_PROGRESS,
             },
         )
+        award_badges(challenge.creator)
         return redirect('dashboard')
 
     return render(
@@ -49,13 +73,14 @@ def challenge_create(request):
     )
 
 
+@login_required
 def challenge_join(request, public_id):
     challenge = get_object_or_404(
         Challenge,
         public_id=public_id,
         visibility=Challenge.Visibility.PUBLIC,
     )
-    user = _current_or_demo_user(request)
+    user = request.user
 
     if challenge.creator_id == user.id:
         return redirect('challenge-update', public_id=challenge.public_id)
@@ -73,11 +98,13 @@ def challenge_join(request, public_id):
         participation.status = ChallengeParticipation.Status.IN_PROGRESS
         participation.save(update_fields=['status', 'updated_at'])
 
+    award_badges(user)
     return redirect('challenge-update', public_id=challenge.public_id)
 
 
+@login_required
 def challenge_update(request, public_id):
-    user = _current_or_demo_user(request)
+    user = request.user
     challenge = get_object_or_404(Challenge, public_id=public_id)
     can_edit_challenge = challenge.creator_id == user.id
     participation = ChallengeParticipation.objects.filter(
@@ -121,7 +148,14 @@ def challenge_update(request, public_id):
             if progress_form.is_valid():
                 participation = progress_form.save(commit=False)
                 participation.mark_completed()
+                award_badges(user)
                 return redirect('challenge-list-completed')
+
+        if action == 'reopen':
+            participation.status = ChallengeParticipation.Status.IN_PROGRESS
+            participation.completed_at = None
+            participation.save(update_fields=['status', 'completed_at', 'updated_at'])
+            return redirect('challenge-update', public_id=challenge.public_id)
 
         if action == 'delete':
             if not can_edit_challenge:
@@ -139,12 +173,14 @@ def challenge_update(request, public_id):
             'challenge': challenge,
             'challenge_form': challenge_form,
             'progress_form': progress_form,
+            'participation': participation,
         },
     )
 
 
+@login_required
 def challenge_collection(request, collection):
-    user = _current_or_demo_user(request)
+    user = request.user
     collection_config = {
         'active': {
             'title': 'Active challenges',
@@ -188,6 +224,7 @@ def explore(request):
     active_filter = request.GET.get('filter', 'all')
     if active_filter not in {'all', 'fresh', 'shared'}:
         active_filter = 'all'
+    query = request.GET.get('q', '').strip()
 
     public_challenges = Challenge.objects.filter(
         visibility=Challenge.Visibility.PUBLIC,
@@ -197,6 +234,11 @@ def explore(request):
 
     if request.user.is_authenticated:
         public_challenges = public_challenges.exclude(creator=request.user)
+
+    if query:
+        public_challenges = public_challenges.filter(
+            Q(title__icontains=query) | Q(description__icontains=query),
+        )
 
     if active_filter == 'fresh':
         public_challenges = public_challenges.filter(participant_total=0)
@@ -212,6 +254,7 @@ def explore(request):
     context = {
         'active_nav': 'explore',
         'active_filter': active_filter,
+        'query': query,
         'challenge_cards': challenge_cards,
         'public_count': public_challenges.count(),
         'featured_count': len(challenge_cards),
@@ -219,8 +262,47 @@ def explore(request):
     return render(request, 'challenges/explore.html', context)
 
 
+def explore_results(request):
+    active_filter = request.GET.get('filter', 'all')
+    if active_filter not in {'all', 'fresh', 'shared'}:
+        active_filter = 'all'
+    query = request.GET.get('q', '').strip()
+
+    public_challenges = Challenge.objects.filter(
+        visibility=Challenge.Visibility.PUBLIC,
+    ).select_related('creator').prefetch_related('participations').annotate(
+        participant_total=Count('participations', distinct=True),
+    )
+
+    if request.user.is_authenticated:
+        public_challenges = public_challenges.exclude(creator=request.user)
+
+    if query:
+        public_challenges = public_challenges.filter(
+            Q(title__icontains=query) | Q(description__icontains=query),
+        )
+
+    if active_filter == 'fresh':
+        public_challenges = public_challenges.filter(participant_total=0)
+    elif active_filter == 'shared':
+        public_challenges = public_challenges.filter(participant_total__gt=0)
+
+    public_challenges = public_challenges.order_by('-created_at')
+    challenge_cards = [
+        _explore_card(challenge, index)
+        for index, challenge in enumerate(public_challenges[:12])
+    ]
+
+    return render(request, 'challenges/_explore_results.html', {
+        'challenge_cards': challenge_cards,
+        'query': query,
+        'active_filter': active_filter,
+    })
+
+
+@login_required
 def profile(request):
-    user = _current_or_demo_user(request)
+    user = request.user
     participations = ChallengeParticipation.objects.filter(user=user).select_related(
         'challenge',
     )
@@ -262,17 +344,15 @@ def profile(request):
         'profile_bio': user.bio or 'Building a year of small, memorable finish lines.',
         'recent_wins': _recent_wins(user),
         'shared_circle': shared_circle,
-        'badges': [
-            {'label': 'Early starter', 'tone': 'green'},
-            {'label': 'Finisher', 'tone': 'coral'},
-            {'label': 'Shared spark', 'tone': 'blue'},
-        ],
+        'following_has_more': following_count > 3,
+        'badges': _user_badges(user),
     }
     return render(request, 'challenges/profile.html', context)
 
 
+@login_required
 def feed(request):
-    user = _current_or_demo_user(request)
+    user = request.user
     following_ids = list(
         Follow.objects.filter(follower=user).values_list('following_id', flat=True)
     )
@@ -340,8 +420,9 @@ def feed(request):
     return render(request, 'challenges/feed.html', context)
 
 
+@login_required
 def people_search(request):
-    user = _current_or_demo_user(request)
+    user = request.user
     query = request.GET.get('q', '').strip()
     result_list = _people_results(user, query)
     context = {
@@ -352,8 +433,9 @@ def people_search(request):
     return render(request, 'challenges/people_search.html', context)
 
 
+@login_required
 def people_search_results(request):
-    user = _current_or_demo_user(request)
+    user = request.user
     query = request.GET.get('q', '').strip()
     result_list = _people_results(user, query) if len(query) >= 2 else []
     context = {
@@ -363,8 +445,9 @@ def people_search_results(request):
     return render(request, 'challenges/_people_results.html', context)
 
 
+@login_required
 def user_profile(request, username):
-    current_user = _current_or_demo_user(request)
+    current_user = request.user
     profile_user = get_object_or_404(User, username=username)
 
     if profile_user.id == current_user.id:
@@ -412,11 +495,64 @@ def user_profile(request, username):
     return render(request, 'challenges/user_profile.html', context)
 
 
+@login_required
+def following(request):
+    user = request.user
+    following_users = (
+        Follow.objects.filter(follower=user)
+        .select_related('following')
+        .order_by('-created_at')
+    )
+    accents = ['coral', 'green', 'blue']
+    results = [
+        {
+            'user': f.following,
+            'initials': _initials(f.following.name),
+            'accent': accents[i % len(accents)],
+        }
+        for i, f in enumerate(following_users)
+    ]
+    return render(request, 'challenges/following.html', {
+        'active_nav': 'profile',
+        'results': results,
+        'following_count': len(results),
+    })
+
+
+@login_required
+def followers(request):
+    user = request.user
+    follower_users = (
+        Follow.objects.filter(following=user)
+        .select_related('follower')
+        .order_by('-created_at')
+    )
+    following_ids = set(
+        Follow.objects.filter(follower=user).values_list('following_id', flat=True)
+    )
+    accents = ['coral', 'green', 'blue']
+    results = [
+        {
+            'user': f.follower,
+            'initials': _initials(f.follower.name),
+            'is_following': f.follower_id in following_ids,
+            'accent': accents[i % len(accents)],
+        }
+        for i, f in enumerate(follower_users)
+    ]
+    return render(request, 'challenges/followers.html', {
+        'active_nav': 'profile',
+        'results': results,
+        'follower_count': len(results),
+    })
+
+
+@login_required
 def follow_toggle(request, username):
     if request.method != 'POST':
         return redirect('user-profile', username=username)
 
-    current_user = _current_or_demo_user(request)
+    current_user = request.user
     target_user = get_object_or_404(User, username=username)
 
     if current_user.id != target_user.id:
@@ -609,28 +745,20 @@ def _target_label(challenge):
 
 
 def _recent_wins(user):
-    wins = list(
+    wins = (
         ChallengeParticipation.objects.filter(
             user=user,
             status=ChallengeParticipation.Status.COMPLETED,
         )
         .select_related('challenge')
-        .order_by('-completed_at', '-updated_at')[:3],
+        .order_by('-completed_at', '-updated_at')[:3]
     )
-
-    if wins:
-        return [
-            {
-                'title': participation.challenge.title,
-                'meta': participation.result_metric or 'Completed',
-            }
-            for participation in wins
-        ]
-
     return [
-        {'title': 'Sunrise walk', 'meta': '4.8 km'},
-        {'title': 'No phone dinner', 'meta': '2 friends joined'},
-        {'title': 'Finished a short story', 'meta': '32 pages'},
+        {
+            'title': participation.challenge.title,
+            'meta': participation.result_metric or 'Completed',
+        }
+        for participation in wins
     ]
 
 
@@ -669,32 +797,34 @@ def _following_circle(user):
     follows = (
         Follow.objects.filter(follower=user)
         .select_related('following')
-        .order_by('-created_at')[:5]
+        .order_by('-created_at')[:3]
     )
     if not follows:
         return [
-            {'initials': 'MR', 'name': 'Mira', 'username': None, 'count': '7 together'},
-            {'initials': 'JS', 'name': 'Jules', 'username': None, 'count': '4 together'},
-            {'initials': 'AK', 'name': 'Alex', 'username': None, 'count': '3 together'},
+            {'initials': 'MR', 'name': 'Mira', 'username': None},
+            {'initials': 'JS', 'name': 'Jules', 'username': None},
+            {'initials': 'AK', 'name': 'Alex', 'username': None},
         ]
 
-    user_challenge_ids = set(
-        ChallengeParticipation.objects.filter(user=user).values_list('challenge_id', flat=True)
+    return [
+        {
+            'initials': _initials(f.following.name),
+            'name': f.following.name,
+            'username': f.following.username,
+        }
+        for f in follows
+    ]
+
+
+def _user_badges(user):
+    earned = set(
+        UserBadge.objects.filter(user=user).values_list('slug', flat=True)
     )
-    circle = []
-    for f in follows:
-        other = f.following
-        together = ChallengeParticipation.objects.filter(
-            user=other,
-            challenge_id__in=user_challenge_ids,
-        ).count()
-        circle.append({
-            'initials': _initials(other.name),
-            'name': other.name,
-            'username': other.username,
-            'count': f'{together} together' if together else 'Following',
-        })
-    return circle
+    return [
+        {'label': BADGE_MAP[slug]['label'], 'tone': BADGE_MAP[slug]['tone']}
+        for slug in earned
+        if slug in BADGE_MAP
+    ]
 
 
 def _current_or_demo_user(request):

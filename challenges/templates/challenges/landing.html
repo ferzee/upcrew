@@ -1,0 +1,174 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Challenges — Build habits that stick</title>
+    <link rel="stylesheet" href="{% static 'challenges/css/app.css' %}">
+</head>
+<body class="landing-body">
+
+    <div class="landing-shell">
+
+        <!-- Nav -->
+        <header class="landing-nav">
+            <a class="brand" href="/">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span>Challenges</span>
+            </a>
+            <nav class="landing-nav__links">
+                <a href="{% url 'explore' %}">Explore</a>
+                <a href="{% url 'login' %}">Sign in</a>
+                <a class="primary-action landing-nav__cta" href="{% url 'signup' %}">Sign up free</a>
+            </nav>
+        </header>
+
+        <!-- Hero -->
+        <section class="landing-hero">
+            <div class="landing-hero__copy">
+                <p class="landing-eyebrow">Free to use</p>
+                <h1 class="landing-headline">Set a challenge.<br>Finish it.</h1>
+                <p class="landing-sub">One goal, one deadline, one progress bar. Challenges keeps you accountable — and lets your friends cheer you on.</p>
+                <div class="landing-hero__actions">
+                    <a class="primary-action" href="{% url 'signup' %}">Get started free</a>
+                    <a class="landing-ghost" href="{% url 'explore' %}">Browse challenges</a>
+                </div>
+            </div>
+
+            <div class="landing-hero__visual" aria-hidden="true">
+                <article class="landing-mock-card landing-mock-card--green">
+                    <div class="landing-mock-card__top">
+                        <div class="landing-mock-creator">
+                            <span class="landing-mock-avatar">SC</span>
+                            <div>
+                                <strong>Sarah Chen</strong>
+                                <span>3 participants</span>
+                            </div>
+                        </div>
+                        <span class="landing-mock-badge">Public</span>
+                    </div>
+                    <h3 class="landing-mock-title">Run 5 km every morning for 30 days</h3>
+                    <div class="landing-mock-meta">
+                        <span>30 days</span>
+                        <span>12 days left</span>
+                        <span>2 done</span>
+                    </div>
+                    <div class="landing-mock-track">
+                        <div class="landing-mock-fill" style="width: 60%"></div>
+                    </div>
+                    <button class="primary-action landing-mock-btn" tabindex="-1">Start this challenge</button>
+                </article>
+
+                <article class="landing-mock-card landing-mock-card--coral landing-mock-card--offset">
+                    <div class="landing-mock-creator">
+                        <span class="landing-mock-avatar landing-mock-avatar--coral">JM</span>
+                        <div>
+                            <strong>Jake Morris</strong>
+                            <span>Solo</span>
+                        </div>
+                    </div>
+                    <h3 class="landing-mock-title">Read 20 pages every day</h3>
+                    <div class="landing-mock-track landing-mock-track--sm">
+                        <div class="landing-mock-fill landing-mock-fill--coral" style="width: 38%"></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Stats strip -->
+        {% if public_count %}
+        <div class="landing-stats">
+            <div class="landing-stat">
+                <span class="landing-stat__value">{{ public_count }}</span>
+                <span class="landing-stat__label">Public challenges</span>
+            </div>
+            <div class="landing-stat-divider" aria-hidden="true"></div>
+            <div class="landing-stat">
+                <span class="landing-stat__value">Free</span>
+                <span class="landing-stat__label">Always</span>
+            </div>
+            <div class="landing-stat-divider" aria-hidden="true"></div>
+            <div class="landing-stat">
+                <span class="landing-stat__value">1 min</span>
+                <span class="landing-stat__label">To set up</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Features -->
+        <section class="landing-features">
+            <div class="landing-feature">
+                <span class="landing-feature__icon landing-icon--coral" aria-hidden="true">
+                    <span class="landing-icon-target"></span>
+                </span>
+                <h3>One clear finish line</h3>
+                <p>A title, a target, a deadline. No fluff — just the essentials so you know exactly when you've won.</p>
+            </div>
+            <div class="landing-feature">
+                <span class="landing-feature__icon landing-icon--green" aria-hidden="true">
+                    <span class="landing-icon-bar"><span></span></span>
+                </span>
+                <h3>Progress you can feel</h3>
+                <p>Log your daily wins and watch the bar move. Seeing momentum builds more of it.</p>
+            </div>
+            <div class="landing-feature">
+                <span class="landing-feature__icon landing-icon--blue" aria-hidden="true">
+                    <span class="landing-icon-people"></span>
+                </span>
+                <h3>Built-in accountability</h3>
+                <p>Share a challenge publicly or join one from the community. Having witnesses changes everything.</p>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="landing-steps">
+            <div class="landing-steps__header">
+                <p class="landing-eyebrow">How it works</p>
+                <h2>Three steps to done</h2>
+            </div>
+            <ol class="landing-steps__list">
+                <li class="landing-step">
+                    <span class="landing-step__num">1</span>
+                    <div>
+                        <h3>Pick your challenge</h3>
+                        <p>Browse what the community is working on, or define your own. Any goal, any metric.</p>
+                    </div>
+                </li>
+                <li class="landing-step">
+                    <span class="landing-step__num">2</span>
+                    <div>
+                        <h3>Log progress daily</h3>
+                        <p>A quick update keeps the streak alive and the bar moving. Takes thirty seconds.</p>
+                    </div>
+                </li>
+                <li class="landing-step">
+                    <span class="landing-step__num">3</span>
+                    <div>
+                        <h3>Cross the finish line</h3>
+                        <p>Hit your target, mark it complete, and carry that feeling into the next one.</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+
+        <!-- Bottom CTA -->
+        <section class="landing-cta-section">
+            <div class="landing-cta-section__inner">
+                <h2>Ready to start something?</h2>
+                <p>Browse what the community is working on and find a challenge that fits your life right now.</p>
+                <a class="primary-action" href="{% url 'signup' %}">Create your account</a>
+            </div>
+        </section>
+
+        <footer class="landing-footer">
+            <a class="brand" href="/">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span>Challenges</span>
+            </a>
+            <p>A simple tool for finishing what you start.</p>
+        </footer>
+
+    </div>
+</body>
+</html>

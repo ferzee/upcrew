@@ -5,7 +5,13 @@
       "Bash(python3 manage.py migrate)",
       "Bash(python3 manage.py check)",
       "Bash(python3 manage.py shell -c ' *)",
-      "Bash(python3 manage.py seed_users)"
+      "Bash(python3 manage.py seed_users)",
+      "Bash(.venv/bin/python manage.py seed_users)",
+      "Bash(.venv/bin/pip index *)",
+      "Bash(.venv/bin/pip install *)",
+      "Bash(.venv/bin/python manage.py check)",
+      "Bash(.venv/bin/python manage.py makemigrations challenges --name userbadge)",
+      "Bash(.venv/bin/python manage.py migrate)"
     ]
   }
 }

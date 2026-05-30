@@ -1,9 +1,38 @@
 from datetime import datetime, time
 
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
 from django.utils import timezone
 
-from .models import Challenge, ChallengeParticipation
+from .models import Challenge, ChallengeParticipation, User
+
+
+class SignUpForm(UserCreationForm):
+    display_name = forms.CharField(
+        max_length=120,
+        required=False,
+        label='Display name',
+        help_text='The name others will see. Defaults to your username.',
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. Sarah Chen'}),
+    )
+    email = forms.EmailField(
+        required=False,
+        label='Email',
+        widget=forms.EmailInput(attrs={'placeholder': 'you@example.com'}),
+    )
+
+    class Meta:
+        model = User
+        fields = ['username', 'display_name', 'email', 'password1', 'password2']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs['placeholder'] = 'e.g. sarahchen'
+        self.fields['username'].help_text = 'Letters, digits, and @/./+/-/_ only.'
+        self.fields['password1'].widget.attrs['placeholder'] = '••••••••'
+        self.fields['password2'].widget.attrs['placeholder'] = '••••••••'
+        self.fields['password1'].help_text = 'At least 8 characters.'
+        self.fields['password2'].help_text = ''
 
 
 class ChallengeForm(forms.ModelForm):

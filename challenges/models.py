@@ -163,6 +163,25 @@ class ChallengeParticipation(models.Model):
         return self
 
 
+class UserBadge(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='earned_badges',
+    )
+    slug = models.CharField(max_length=60)
+    awarded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'slug'], name='unique_user_badge'),
+        ]
+        ordering = ['awarded_at']
+
+    def __str__(self):
+        return f'{self.user} — {self.slug}'
+
+
 class Follow(models.Model):
     follower = models.ForeignKey(
         settings.AUTH_USER_MODEL,
