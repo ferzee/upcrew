@@ -1,0 +1,59 @@
+{% extends "challenges/base.html" %}
+{% load humanize %}
+
+{% block title %}Friends | Challenges{% endblock %}
+
+{% block content %}
+<div class="feed-header">
+    <p class="eyebrow">Friends</p>
+    <h1>Updates</h1>
+    <p>Recent activity from the people you follow.</p>
+</div>
+
+<div class="feed-summary">
+    <div class="feed-summary__stat">
+        <span>{{ following_count }}</span>
+        <strong>following</strong>
+    </div>
+    <a class="secondary-action" href="{% url 'people-search' %}">Find people</a>
+</div>
+
+{% if is_empty %}
+    <div class="empty-state">
+        <span class="empty-state__mark" aria-hidden="true"></span>
+        <h2>Nothing here yet.</h2>
+        <p>
+            {% if following_count == 0 %}
+                Follow some people to see their challenge updates here.
+            {% else %}
+                The people you follow haven't posted any public activity yet.
+            {% endif %}
+        </p>
+        <a class="primary-action" href="{% url 'people-search' %}">Find people</a>
+    </div>
+{% else %}
+    <div class="activity-list">
+        {% for item in items %}
+            <article class="activity-item">
+                <span class="activity-avatar activity-avatar--{{ item.accent }}" aria-hidden="true">{{ item.user_initials }}</span>
+                <div class="activity-body">
+                    <p class="activity-line">
+                        <a class="activity-user" href="{% url 'user-profile' username=item.user.username %}">{{ item.user.name }}</a>
+                        {{ item.action }}
+                        <strong>{{ item.challenge.title }}</strong>
+                    </p>
+                    {% if item.progress is not None %}
+                        <div class="activity-progress">
+                            <div class="progress-track activity-progress__track">
+                                <span style="width: {{ item.progress }}%"></span>
+                            </div>
+                            <span class="activity-progress__label">{{ item.progress }}%</span>
+                        </div>
+                    {% endif %}
+                    <p class="activity-time">{{ item.timestamp|naturaltime }}</p>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

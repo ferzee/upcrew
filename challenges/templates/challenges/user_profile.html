@@ -1,0 +1,86 @@
+{% extends "challenges/base.html" %}
+
+{% block title %}{{ profile_user.name }} | Challenges{% endblock %}
+
+{% block content %}
+<section class="profile-hero" aria-labelledby="profile-heading">
+    <div class="profile-card">
+        <div class="profile-avatar" aria-hidden="true">{{ profile_initials }}</div>
+        <div>
+            <p class="eyebrow">Member</p>
+            <h1 id="profile-heading">{{ profile_user.name }}</h1>
+            <p>{{ profile_bio }}</p>
+            <p class="follow-meta">
+                <span>{{ following_count }} following</span>
+                &nbsp;·&nbsp;
+                <span>{{ follower_count }} followers</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="completion-panel" aria-label="Follow">
+        <div class="follow-panel-content">
+            <span class="completion-number">{{ completed_count }}</span>
+            <span class="completion-label">challenges done</span>
+        </div>
+        <form method="post" action="{% url 'follow-toggle' username=profile_user.username %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'user-profile' username=profile_user.username %}">
+            <button class="{% if is_following %}follow-btn--unfollow{% else %}follow-btn--follow{% endif %}" type="submit">
+                {% if is_following %}Unfollow{% else %}Follow{% endif %}
+            </button>
+        </form>
+    </div>
+</section>
+
+<section class="profile-stats" aria-label="Stats">
+    <article class="stat-tile">
+        <span class="stat-value">{{ completed_count }}</span>
+        <span class="stat-label">Finished</span>
+    </article>
+    <article class="stat-tile">
+        <span class="stat-value">{{ created_count }}</span>
+        <span class="stat-label">Created</span>
+    </article>
+    <article class="stat-tile">
+        <span class="stat-value">{{ following_count }}</span>
+        <span class="stat-label">Following</span>
+    </article>
+    <article class="stat-tile">
+        <span class="stat-value">{{ follower_count }}</span>
+        <span class="stat-label">Followers</span>
+    </article>
+</section>
+
+{% if challenge_cards %}
+    <section aria-labelledby="challenges-heading">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Public</p>
+                <h2 id="challenges-heading">Challenges</h2>
+            </div>
+        </div>
+        <div class="challenge-list">
+            {% for card in challenge_cards %}
+                <article class="challenge-card challenge-card--{{ card.accent }}">
+                    <div class="challenge-card__topline">
+                        <span class="challenge-meta">Public</span>
+                        <span class="status-pill">{{ card.participant_total }} joined</span>
+                    </div>
+                    <h3>{{ card.title }}</h3>
+                    <p>{{ card.description }}</p>
+                    <div class="challenge-card__footer">
+                        <a class="primary-action" href="{% url 'challenge-join' public_id=card.public_id %}">Join challenge</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% else %}
+    <div class="empty-state">
+        <span class="empty-state__mark" aria-hidden="true"></span>
+        <h2>No public challenges yet.</h2>
+        <p>{{ profile_user.name }} hasn't shared any public challenges.</p>
+    </div>
+{% endif %}
+{% endblock %}

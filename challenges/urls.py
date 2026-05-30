@@ -1,0 +1,43 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('', views.dashboard, name='dashboard'),
+    path('challenges/new/', views.challenge_create, name='challenge-create'),
+    path(
+        'challenges/active/',
+        views.challenge_collection,
+        {'collection': 'active'},
+        name='challenge-list-active',
+    ),
+    path(
+        'challenges/completed/',
+        views.challenge_collection,
+        {'collection': 'completed'},
+        name='challenge-list-completed',
+    ),
+    path(
+        'challenges/shared/',
+        views.challenge_collection,
+        {'collection': 'shared'},
+        name='challenge-list-shared',
+    ),
+    path(
+        'challenges/<uuid:public_id>/update/',
+        views.challenge_update,
+        name='challenge-update',
+    ),
+    path(
+        'challenges/<uuid:public_id>/join/',
+        views.challenge_join,
+        name='challenge-join',
+    ),
+    path('explore/', views.explore, name='explore'),
+    path('profile/', views.profile, name='profile'),
+    path('feed/', views.feed, name='feed'),
+    path('people/', views.people_search, name='people-search'),
+    path('people/results/', views.people_search_results, name='people-search-results'),
+    path('users/<str:username>/', views.user_profile, name='user-profile'),
+    path('users/<str:username>/follow/', views.follow_toggle, name='follow-toggle'),
+]

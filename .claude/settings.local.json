@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py migrate)",
+      "Bash(python3 manage.py migrate)",
+      "Bash(python3 manage.py check)",
+      "Bash(python3 manage.py shell -c ' *)",
+      "Bash(python3 manage.py seed_users)"
+    ]
+  }
+}

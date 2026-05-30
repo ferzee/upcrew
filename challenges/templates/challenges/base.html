@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Challenges{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'challenges/css/app.css' %}">
+    <script src="{% static 'challenges/js/app.js' %}" defer></script>
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar" aria-label="Primary">
+            <a class="brand" href="{% url 'dashboard' %}">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span>Challenges</span>
+            </a>
+            <nav class="top-actions" aria-label="Quick actions">
+                <a class="icon-button" href="{% url 'challenge-create' %}" aria-label="Create challenge">
+                    <span aria-hidden="true">+</span>
+                </a>
+                <a class="avatar-link" href="{% url 'profile' %}" aria-label="Profile">
+                    <span aria-hidden="true">DC</span>
+                </a>
+            </nav>
+        </header>
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="App sections">
+        <a class="bottom-nav__item{% if active_nav == 'today' %} is-active{% endif %}" href="{% url 'dashboard' %}">
+            <span class="nav-dot" aria-hidden="true"></span>
+            <span>Today</span>
+        </a>
+        <a class="bottom-nav__item{% if active_nav == 'explore' %} is-active{% endif %}" href="{% url 'explore' %}">
+            <span class="nav-square" aria-hidden="true"></span>
+            <span>Explore</span>
+        </a>
+        <a class="bottom-nav__item{% if active_nav == 'create' %} is-active{% endif %}" href="{% url 'challenge-create' %}">
+            <span class="nav-plus" aria-hidden="true"></span>
+            <span>Create</span>
+        </a>
+        <a class="bottom-nav__item{% if active_nav == 'friends' %} is-active{% endif %}" href="{% url 'feed' %}">
+            <span class="nav-people" aria-hidden="true"></span>
+            <span>Friends</span>
+        </a>
+        <a class="bottom-nav__item{% if active_nav == 'profile' %} is-active{% endif %}" href="{% url 'profile' %}">
+            <span class="nav-ring" aria-hidden="true"></span>
+            <span>Profile</span>
+        </a>
+    </nav>
+</body>
+</html>

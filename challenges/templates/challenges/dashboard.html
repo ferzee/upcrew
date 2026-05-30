@@ -1,0 +1,72 @@
+{% extends "challenges/base.html" %}
+{% load static %}
+
+{% block title %}Today | Challenges{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero" aria-labelledby="today-heading">
+    <div class="hero-copy">
+        <p class="eyebrow">{{ today|date:"l, M j" }}</p>
+        <h1 id="today-heading">Make today count.</h1>
+        <p class="hero-text">One clear finish line, a little momentum, and people who can cheer it on.</p>
+        <a class="primary-action" href="{% url 'challenge-create' %}">Start challenge</a>
+    </div>
+    <img class="hero-image" src="{% static 'challenges/images/dashboard-banner.png' %}" alt="">
+</section>
+
+<section class="stats-grid" aria-label="Challenge summary">
+    <a class="stat-tile" href="{% url 'challenge-list-active' %}">
+        <span class="stat-value">{{ active_count }}</span>
+        <span class="stat-label">Active</span>
+    </a>
+    <a class="stat-tile" href="{% url 'challenge-list-completed' %}">
+        <span class="stat-value">{{ completed_count }}</span>
+        <span class="stat-label">Completed</span>
+    </a>
+    <a class="stat-tile" href="{% url 'challenge-list-shared' %}">
+        <span class="stat-value">{{ shared_count }}</span>
+        <span class="stat-label">Shared</span>
+    </a>
+</section>
+
+<section class="section-heading">
+    <div>
+        <p class="eyebrow">Up next</p>
+        <h2>Active challenges</h2>
+    </div>
+    <a href="{% url 'challenge-create' %}">New</a>
+</section>
+
+{% if challenge_cards %}
+    <section class="challenge-list" aria-label="Active challenges">
+        {% for challenge in challenge_cards %}
+            <article class="challenge-card challenge-card--{{ challenge.accent }}">
+                <div class="challenge-card__topline">
+                    <span class="challenge-meta">{{ challenge.meta }}</span>
+                    <span class="status-pill">{{ challenge.status }}</span>
+                </div>
+                <h3>{{ challenge.title }}</h3>
+                <p>{{ challenge.description }}</p>
+                <div class="progress-row">
+                    <span>{{ challenge.metric }}</span>
+                    <span>{{ challenge.progress }}%</span>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                    <span style="width: {{ challenge.progress }}%"></span>
+                </div>
+                <div class="challenge-card__footer">
+                    <span>{{ challenge.participants }}</span>
+                    <a href="{% url 'challenge-update' challenge.public_id %}">Update</a>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state" aria-labelledby="no-active-heading">
+        <span class="empty-state__mark" aria-hidden="true"></span>
+        <h2 id="no-active-heading">No active challenges yet.</h2>
+        <p>Explore public starter challenges or create one from scratch.</p>
+        <a class="primary-action" href="{% url 'explore' %}">Explore challenges</a>
+    </section>
+{% endif %}
+{% endblock %}
