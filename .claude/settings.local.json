@@ -11,7 +11,13 @@
       "Bash(.venv/bin/pip install *)",
       "Bash(.venv/bin/python manage.py check)",
       "Bash(.venv/bin/python manage.py makemigrations challenges --name userbadge)",
-      "Bash(.venv/bin/python manage.py migrate)"
+      "Bash(.venv/bin/python manage.py migrate)",
+      "Bash(cp \"/home/fze/.claude/projects/-home-fze-Dev-Challenges/0e261a26-942f-44f3-bc5d-98e759aa02ed/tool-results/webfetch-1780214840647-pyaq05.bin\" /tmp/design.gz)",
+      "Read(//tmp/**)",
+      "Bash(gunzip -c /tmp/design.gz)",
+      "Bash(mkdir -p /tmp/design_contents)",
+      "Bash(tar -xf /tmp/design_extracted -C /tmp/design_contents)",
+      "Bash(python manage.py check)"
     ]
   }
 }

@@ -82,4 +82,20 @@ document.addEventListener('DOMContentLoaded', () => {
             debounceTimer = setTimeout(() => fetchResults(query), 250);
         });
     }
+
+    // Scroll reveal for landing page
+    if (document.querySelector('.reveal, .ccard')) {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+                if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+            });
+        }, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal, .ccard').forEach((el) => io.observe(el));
+        document.querySelectorAll('.hero .ccard').forEach((el) => {
+            requestAnimationFrame(() => el.classList.add('is-visible'));
+        });
+        setTimeout(() => {
+            document.querySelectorAll('.reveal, .ccard').forEach((el) => el.classList.add('is-visible'));
+        }, 1600);
+    }
 });
