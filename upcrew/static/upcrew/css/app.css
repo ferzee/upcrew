@@ -1395,6 +1395,10 @@ h1 {
         padding: 24px 28px 112px;
     }
 
+    .topbar {
+        background: transparent;
+    }
+
     .dashboard-hero {
         min-height: 430px;
     }
