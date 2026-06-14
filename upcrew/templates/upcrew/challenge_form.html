@@ -1,0 +1,63 @@
+{% extends "upcrew/base.html" %}
+
+{% block title %}Start a Challenge | UpCrew{% endblock %}
+
+{% block content %}
+<section class="form-header" aria-labelledby="create-heading">
+    <a class="eyebrow" href="{% url 'dashboard' %}" data-back>New challenge</a>
+    <h1 id="create-heading">Start something worth finishing.</h1>
+</section>
+
+<form class="challenge-form" method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="form-errors">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <div class="field-group">
+        <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+    </div>
+
+    <div class="field-group">
+        <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+        {{ form.description }}
+        {{ form.description.errors }}
+    </div>
+
+    <div class="form-grid">
+        <div class="field-group">
+            <label for="{{ form.visibility.id_for_label }}">{{ form.visibility.label }}</label>
+            {{ form.visibility }}
+            {{ form.visibility.errors }}
+        </div>
+
+        <div class="field-group">
+            <label for="{{ form.target_value.id_for_label }}">{{ form.target_value.label }}</label>
+            {{ form.target_value }}
+            {{ form.target_value.errors }}
+        </div>
+    </div>
+
+    <div class="field-group">
+        <label for="{{ form.target_unit.id_for_label }}">{{ form.target_unit.label }}</label>
+        {{ form.target_unit }}
+        {{ form.target_unit.errors }}
+    </div>
+
+    <div class="field-group">
+        <label for="{{ form.due_at.id_for_label }}">{{ form.due_at.label }}</label>
+        {{ form.due_at }}
+        {{ form.due_at.errors }}
+    </div>
+
+    <div class="form-actions">
+        <a class="secondary-action" href="{% url 'dashboard' %}">Cancel</a>
+        <button class="primary-action" type="submit">Create challenge</button>
+    </div>
+</form>
+{% endblock %}

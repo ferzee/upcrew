@@ -1,4 +1,4 @@
-# Challenges
+# UpCrew
 
 A mobile-first Django app for creating, sharing, and completing personal challenges.
 

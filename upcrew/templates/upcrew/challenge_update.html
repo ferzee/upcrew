@@ -1,0 +1,187 @@
+{% extends "upcrew/base.html" %}
+
+{% block title %}Update Challenge | UpCrew{% endblock %}
+
+{% block content %}
+<section class="form-header challenge-manage-header" aria-labelledby="update-heading">
+    <a class="eyebrow" href="{% url 'dashboard' %}" data-back>Current challenge</a>
+    <h1 id="update-heading">{{ challenge.title }}</h1>
+    <p>Update your progress, log the result, or adjust the challenge details.</p>
+</section>
+
+<section class="manage-layout">
+    <form class="challenge-form manage-panel" method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="section-heading section-heading--compact">
+            <div>
+                <p class="eyebrow">Progress</p>
+                <h2>How is it going?</h2>
+            </div>
+            {% if participation.status == 'completed' %}
+                <button class="section-heading-action" type="submit" name="action" value="reopen">Reopen</button>
+            {% else %}
+                <button class="section-heading-action section-heading-action--done" type="submit" name="action" value="mark_done">Done</button>
+            {% endif %}
+        </div>
+
+        {% if progress_form.non_field_errors %}
+            <div class="form-errors">
+                {{ progress_form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="progress-display">
+            <div class="progress-display__header">
+                {% if participation.status == 'completed' %}
+                    <span class="progress-state progress-state--done">Completed</span>
+                {% else %}
+                    <span class="progress-state progress-state--active">In progress</span>
+                {% endif %}
+                <output class="progress-pct" aria-live="polite">{{ participation.progress }}%</output>
+            </div>
+            <input
+                type="range"
+                id="id_progress"
+                name="progress"
+                min="0" max="100" step="1"
+                value="{{ participation.progress }}"
+                class="progress-slider"
+                aria-label="Progress percentage"
+            >
+            {{ progress_form.progress.errors }}
+        </div>
+
+        <div class="field-group">
+            <label for="{{ progress_form.result_metric.id_for_label }}">{{ progress_form.result_metric.label }}</label>
+            {{ progress_form.result_metric }}
+            {{ progress_form.result_metric.errors }}
+        </div>
+
+        <div class="field-group">
+            <label for="{{ progress_form.result_summary.id_for_label }}">{{ progress_form.result_summary.label }}</label>
+            {{ progress_form.result_summary }}
+            {{ progress_form.result_summary.errors }}
+        </div>
+
+        <div class="form-actions">
+            <a class="secondary-action" href="{% url 'dashboard' %}">Cancel</a>
+            <button class="primary-action" type="submit" name="action" value="save_progress">Update</button>
+        </div>
+    </form>
+    <script>
+    (function () {
+        var slider = document.getElementById('id_progress');
+        var output = document.querySelector('.progress-pct');
+        function update() {
+            var v = slider.value;
+            output.textContent = v + '%';
+            slider.style.setProperty('--pct', v + '%');
+        }
+        slider.addEventListener('input', update);
+        update();
+    })();
+    </script>
+
+    {% if can_edit_challenge %}
+        <form class="challenge-form manage-panel" method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_challenge">
+
+            <div class="section-heading section-heading--compact">
+                <div>
+                    <p class="eyebrow">Details</p>
+                    <h2>Edit challenge</h2>
+                </div>
+            </div>
+
+            {% if challenge_form.non_field_errors %}
+                <div class="form-errors">
+                    {{ challenge_form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="field-group">
+                <label for="{{ challenge_form.title.id_for_label }}">{{ challenge_form.title.label }}</label>
+                {{ challenge_form.title }}
+                {{ challenge_form.title.errors }}
+            </div>
+
+            <div class="field-group">
+                <label for="{{ challenge_form.description.id_for_label }}">{{ challenge_form.description.label }}</label>
+                {{ challenge_form.description }}
+                {{ challenge_form.description.errors }}
+            </div>
+
+            <div class="form-grid">
+                <div class="field-group">
+                    <label for="{{ challenge_form.visibility.id_for_label }}">{{ challenge_form.visibility.label }}</label>
+                    {{ challenge_form.visibility }}
+                    {{ challenge_form.visibility.errors }}
+                </div>
+
+                <div class="field-group">
+                    <label for="{{ challenge_form.target_value.id_for_label }}">{{ challenge_form.target_value.label }}</label>
+                    {{ challenge_form.target_value }}
+                    {{ challenge_form.target_value.errors }}
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="{{ challenge_form.target_unit.id_for_label }}">{{ challenge_form.target_unit.label }}</label>
+                {{ challenge_form.target_unit }}
+                {{ challenge_form.target_unit.errors }}
+            </div>
+
+            <div class="field-group">
+                <label for="{{ challenge_form.due_at.id_for_label }}">{{ challenge_form.due_at.label }}</label>
+                {{ challenge_form.due_at }}
+                {{ challenge_form.due_at.errors }}
+            </div>
+
+            <div class="form-actions">
+                <a class="secondary-action" href="{% url 'dashboard' %}">Cancel</a>
+                <button class="primary-action" type="submit">Save details</button>
+            </div>
+        </form>
+
+        <form class="delete-panel" id="delete-challenge-form" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <div>
+                <p class="eyebrow">Remove</p>
+                <h2>Delete this challenge</h2>
+                <p>This removes the challenge and all related progress entries.</p>
+            </div>
+            <button
+                class="danger-action"
+                type="button"
+                data-dialog-open="delete-confirm-dialog"
+                data-delete-form="delete-challenge-form"
+                data-confirm-message="Delete this challenge?"
+            >
+                Delete challenge
+            </button>
+            <noscript>
+                <button class="danger-action" type="submit">Delete challenge</button>
+            </noscript>
+        </form>
+
+        <dialog class="confirm-dialog" id="delete-confirm-dialog" aria-labelledby="delete-dialog-heading">
+            <div class="confirm-dialog__body">
+                <p class="eyebrow">Confirm</p>
+                <h2 id="delete-dialog-heading">Delete this challenge?</h2>
+                <p>{{ challenge.title }} and all related progress entries will be removed.</p>
+                <div class="confirm-dialog__actions">
+                    <form method="dialog">
+                        <button class="secondary-action" type="submit">Keep challenge</button>
+                    </form>
+                    <button class="danger-action" type="submit" form="delete-challenge-form">
+                        Delete challenge
+                    </button>
+                </div>
+            </div>
+        </dialog>
+    {% endif %}
+</section>
+{% endblock %}

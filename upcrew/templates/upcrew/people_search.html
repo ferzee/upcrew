@@ -1,0 +1,34 @@
+{% extends "upcrew/base.html" %}
+
+{% block title %}Find People | UpCrew{% endblock %}
+
+{% block content %}
+<div class="feed-header">
+    <p class="eyebrow">Friends</p>
+    <h1>Find people</h1>
+    <p>Search by name or username to find people to follow.</p>
+</div>
+
+<div class="people-search-layout">
+    <form class="challenge-form" method="get" action="{% url 'people-search' %}" autocomplete="off">
+        <div class="field-group">
+            <label for="people-q">Name or username</label>
+            <input
+                id="people-q"
+                type="search"
+                name="q"
+                value="{{ query }}"
+                placeholder="Search for someone…"
+                autofocus
+                data-live-search
+                data-results-url="{% url 'people-search-results' %}"
+                data-results-target="search-results"
+            >
+        </div>
+    </form>
+
+    <div id="search-results" aria-live="polite">
+        {% include "upcrew/_people_results.html" %}
+    </div>
+</div>
+{% endblock %}

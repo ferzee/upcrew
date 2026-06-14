@@ -1,0 +1,51 @@
+{% extends "upcrew/base.html" %}
+
+{% block title %}Edit Profile | UpCrew{% endblock %}
+
+{% block content %}
+<section class="form-header" aria-labelledby="edit-heading">
+    <a class="eyebrow" href="{% url 'profile' %}" data-back>Profile</a>
+    <h1 id="edit-heading">Edit your profile.</h1>
+    <p>Update your name, bio, and how people see you.</p>
+</section>
+
+<form class="challenge-form" method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="field-group">
+        <label for="{{ form.display_name.id_for_label }}">Display name <span class="field-optional">(optional)</span></label>
+        {{ form.display_name }}
+        {% if form.display_name.errors %}<ul class="errorlist">{% for e in form.display_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="field-group">
+        <label for="{{ form.email.id_for_label }}">Email <span class="field-optional">(optional)</span></label>
+        {{ form.email }}
+        {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="field-group">
+        <label for="{{ form.bio.id_for_label }}">Bio <span class="field-optional">(optional)</span></label>
+        {{ form.bio }}
+        {% if form.bio.errors %}<ul class="errorlist">{% for e in form.bio.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="field-group">
+        <label for="{{ form.avatar_url.id_for_label }}">Avatar URL <span class="field-optional">(optional)</span></label>
+        {{ form.avatar_url }}
+        <span class="field-hint">Paste a direct link to a profile photo — the image will appear across the app.</span>
+        {% if form.avatar_url.errors %}<ul class="errorlist">{% for e in form.avatar_url.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="form-actions">
+        <a class="secondary-action" href="{% url 'profile' %}">Cancel</a>
+        <button class="primary-action" type="submit">Save changes</button>
+    </div>
+</form>
+{% endblock %}

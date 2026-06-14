@@ -1,0 +1,58 @@
+{% extends "upcrew/base.html" %}
+
+{% block title %}{{ title }} | UpCrew{% endblock %}
+
+{% block content %}
+<section class="collection-header" aria-labelledby="collection-heading">
+    <div>
+        <a class="eyebrow" href="{% url 'dashboard' %}" data-back>{{ eyebrow }}</a>
+        <h1 id="collection-heading">{{ title }}</h1>
+        <p>{{ description }}</p>
+    </div>
+</section>
+
+<nav class="collection-tabs" aria-label="Challenge filters">
+    <a class="{% if collection == 'active' %}is-active{% endif %}" href="{% url 'challenge-list-active' %}">
+        Active <span>{{ counts.active }}</span>
+    </a>
+    <a class="{% if collection == 'completed' %}is-active{% endif %}" href="{% url 'challenge-list-completed' %}">
+        Completed <span>{{ counts.completed }}</span>
+    </a>
+    <a class="{% if collection == 'shared' %}is-active{% endif %}" href="{% url 'challenge-list-shared' %}">
+        Shared <span>{{ counts.shared }}</span>
+    </a>
+</nav>
+
+{% if cards %}
+    <section class="challenge-list collection-list" aria-label="{{ title }}">
+        {% for challenge in cards %}
+            <article class="challenge-card challenge-card--{{ challenge.accent }}">
+                <div class="challenge-card__topline">
+                    <span class="challenge-meta">{{ challenge.meta }}</span>
+                    <span class="status-pill">{{ challenge.status }}</span>
+                </div>
+                <h3>{{ challenge.title }}</h3>
+                <p>{{ challenge.description }}</p>
+                <div class="progress-row">
+                    <span>{{ challenge.metric }}</span>
+                    <span>{{ challenge.progress }}%</span>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                    <span style="width: {{ challenge.progress }}%"></span>
+                </div>
+                <div class="challenge-card__footer">
+                    <span>{{ challenge.participants }}</span>
+                    <a href="{% url 'challenge-update' challenge.public_id %}">Update</a>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state" aria-labelledby="empty-heading">
+        <span class="empty-state__mark" aria-hidden="true"></span>
+        <h2 id="empty-heading">{{ empty_title }}</h2>
+        <p>{{ empty_body }}</p>
+        <a class="primary-action" href="{% url 'challenge-create' %}">Start challenge</a>
+    </section>
+{% endif %}
+{% endblock %}

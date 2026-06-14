@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(.venv/bin/python -c ' *)"
+      "Bash(.venv/bin/python -c ' *)",
+      "Bash(xargs sed -i '' -e 's/\\('\\\\''challenges'\\\\'', '\\\\''/\\('\\\\''upcrew'\\\\'', '\\\\''/g' -e 's/to='\\\\''challenges\\\\./to='\\\\''upcrew./g' -e 's/through='\\\\''challenges\\\\./through='\\\\''upcrew./g' -e 's/apps.get_model\\('\\\\''challenges'\\\\'',/apps.get_model\\('\\\\''upcrew'\\\\'',/g')",
+      "Bash(sed -i '' -e 's|{% static '\\\\''challenges/images/dashboard-banner.png'\\\\'' %}|{% static '\\\\''upcrew/images/dashboard-banner.png'\\\\'' %}|g' /Users/fersyvanderzee/Dev/Challenges/upcrew/templates/upcrew/dashboard.html)",
+      "Bash(sed -i '' -e 's|{% static '\\\\''challenges/css/app.css'\\\\'' %}|{% static '\\\\''upcrew/css/app.css'\\\\'' %}|g' /Users/fersyvanderzee/Dev/Challenges/upcrew/templates/upcrew/login.html /Users/fersyvanderzee/Dev/Challenges/upcrew/templates/upcrew/signup.html)",
+      "Bash(xargs sed -i '' -e 's|{% extends \"challenges/|{% extends \"upcrew/|g' -e 's|{% include \"challenges/|{% include \"upcrew/|g')",
+      "Bash(xargs sed -i '' 's/| Challenges{% endblock %}/| UpCrew{% endblock %}/g')",
+      "Bash(.venv/bin/python manage.py collectstatic --noinput)"
     ]
   }
 }

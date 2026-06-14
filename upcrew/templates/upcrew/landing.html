@@ -1,0 +1,220 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <script>document.documentElement.className += ' js';</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UpCrew — Better with your crew</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'upcrew/logo/upcrew-icon.svg' %}">
+    <link rel="stylesheet" href="{% static 'upcrew/css/app.css' %}">
+</head>
+<body class="crew-bg">
+<div class="landing-shell">
+
+    <!-- Nav -->
+    <header class="nav">
+        <a class="brand" href="/"><img src="{% static 'upcrew/logo/upcrew-logo.svg' %}" alt="UpCrew" class="brand-logo"></a>
+        <nav class="nav__links" aria-label="Primary">
+            <a class="nav__link" href="#how">How it works</a>
+            <a class="nav__link" href="#explore">Explore</a>
+            <a class="nav__link" href="{% url 'login' %}">Sign in</a>
+            <a class="btn btn--primary btn--sm" href="{% url 'signup' %}">Sign up free</a>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero__inner">
+            <div class="hero__copy">
+                <span class="eyebrow eyebrow--coral"><span class="eyebrow__dot"></span>Free · Better with friends</span>
+                <h1>Don't chase goals <span class="squiggle accent">alone.</span></h1>
+                <p class="hero__sub">Set a challenge, invite your friends to take it on with you, and keep each other moving. One goal, one deadline — everyone cheering you across the line.</p>
+                <div class="hero__actions">
+                    <a class="btn btn--primary" href="{% url 'signup' %}">Start a challenge</a>
+                    <a class="btn btn--ghost" href="{% url 'explore' %}">Browse challenges</a>
+                </div>
+                <div class="hero__trust">
+                    <span class="cluster" aria-hidden="true">
+                        <span class="avatar avatar--coral">SC</span>
+                        <span class="avatar avatar--blue">JM</span>
+                        <span class="avatar avatar--green">AK</span>
+                        <span class="cluster__more">+9</span>
+                    </span>
+                    <span>Join friends already in a challenge today</span>
+                </div>
+            </div>
+
+            <div class="hero__visual" aria-hidden="true">
+                <article class="ccard ccard--accent ccard--coral hero__card-main">
+                    <div class="ccard__top">
+                        <div class="ccard__who">
+                            <span class="avatar avatar--coral">SC</span>
+                            <strong>Sarah Chen<span>created this challenge</span></strong>
+                        </div>
+                        <span class="tag tag--coral">Public</span>
+                    </div>
+                    <h3 class="ccard__title">Run 5K every morning for 30 days</h3>
+                    <div class="metarow">
+                        <span class="chip">30 days</span>
+                        <span class="chip">12 left</span>
+                        <span class="chip">Day 18</span>
+                    </div>
+                    <div>
+                        <div class="progress-label"><span>Your progress</span><span>60%</span></div>
+                        <div class="track" style="margin-top:8px"><div class="track__fill track__fill--coral" style="--to:60%"></div></div>
+                    </div>
+                    <div class="join-row">
+                        <div class="join-row__people">
+                            <span class="cluster">
+                                <span class="avatar avatar--blue">JM</span>
+                                <span class="avatar avatar--green">AK</span>
+                                <span class="avatar avatar--gold">RP</span>
+                            </span>
+                            <b>4 friends joined<span>Jake, Aria, Ravi +1</span></b>
+                        </div>
+                        <a class="btn btn--primary btn--sm" href="{% url 'signup' %}" tabindex="-1">Invite</a>
+                    </div>
+                    <div class="toast"><span class="toast__check"></span>Jake finished day 18</div>
+                </article>
+
+                <article class="ccard ccard--accent ccard--green hero__card-behind">
+                    <div class="ccard__top">
+                        <div class="ccard__who">
+                            <span class="avatar avatar--green">AK</span>
+                            <strong>Aria Khan<span>Solo challenge</span></strong>
+                        </div>
+                        <span class="tag tag--green">Private</span>
+                    </div>
+                    <h3 class="ccard__title" style="font-size:1.02rem">Read 20 pages every day</h3>
+                    <div class="track track--sm"><div class="track__fill track__fill--green" style="--to:38%"></div></div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how">
+        <div class="section__head reveal">
+            <span class="eyebrow eyebrow--blue"><span class="eyebrow__dot"></span>How it works</span>
+            <h2>Three steps, and you're not doing it alone</h2>
+        </div>
+        <div class="steps">
+            <div class="step reveal">
+                <div class="step__num">1</div>
+                <h3>Create a challenge</h3>
+                <p>Name your goal, set a target and a deadline. Keep it solo, or make it one your friends can join.</p>
+            </div>
+            <div class="step reveal">
+                <div class="step__num">2</div>
+                <h3>Invite your crew</h3>
+                <p>Share a link and your friends are in. Everyone tracks the same goal and sees each other's momentum.</p>
+            </div>
+            <div class="step reveal">
+                <div class="step__num">3</div>
+                <h3>Finish together</h3>
+                <p>Log daily wins, watch the bars climb, and cheer each other on until you all cross the finish line.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" style="padding-top:8px">
+        <div class="features">
+            <div class="feature reveal">
+                <span class="feature__icon" style="background:rgba(232,93,86,0.12)"><span class="ic ic--solo"></span></span>
+                <h3>Challenge yourself</h3>
+                <p>Want it private? Set a personal goal with one clear finish line. No fluff — just you and the bar.</p>
+            </div>
+            <div class="feature reveal">
+                <span class="feature__icon" style="background:rgba(47,115,217,0.12)"><span class="ic ic--invite"></span></span>
+                <h3>Challenge your friends</h3>
+                <p>Invite anyone in a tap. Accountability with people you know is what actually keeps the streak alive.</p>
+            </div>
+            <div class="feature reveal">
+                <span class="feature__icon" style="background:rgba(15,159,130,0.12)"><span class="ic ic--world"></span></span>
+                <h3>Join the community</h3>
+                <p>Not sure where to start? Jump into a public challenge other people are working on right now.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community preview -->
+    <section class="section" id="explore">
+        <div class="section__head reveal">
+            <span class="eyebrow eyebrow--green"><span class="eyebrow__dot"></span>Live right now</span>
+            <h2>Jump into a challenge people are working on today</h2>
+            <p>Public challenges anyone can join — pick one that fits your week and bring a friend along.</p>
+        </div>
+        <div class="community">
+            <article class="ccard ccard--accent ccard--coral community__card reveal">
+                <div class="ccard__top">
+                    <div class="ccard__who"><span class="avatar avatar--coral">MR</span><strong>Maya R.<span>3 days ago</span></strong></div>
+                    <span class="tag tag--coral">Fitness</span>
+                </div>
+                <h3 class="ccard__title">Morning 5K streak</h3>
+                <p style="color:var(--muted);font-size:0.92rem;line-height:1.5;margin:0">Three early runs before Sunday.</p>
+                <div class="track track--sm"><div class="track__fill track__fill--coral" style="--to:66%"></div></div>
+                <div class="community__foot">
+                    <span class="community__count">
+                        <span class="cluster" style="vertical-align:middle"><span class="avatar avatar--blue">JM</span><span class="avatar avatar--green">AK</span></span>
+                        14 joined
+                    </span>
+                    <a class="btn btn--ghost btn--sm" href="{% url 'explore' %}" tabindex="-1">Join</a>
+                </div>
+            </article>
+            <article class="ccard ccard--accent ccard--blue community__card reveal">
+                <div class="ccard__top">
+                    <div class="ccard__who"><span class="avatar avatar--blue">TL</span><strong>Theo L.<span>1 day ago</span></strong></div>
+                    <span class="tag tag--blue">Cooking</span>
+                </div>
+                <h3 class="ccard__title">Cook a new recipe</h3>
+                <p style="color:var(--muted);font-size:0.92rem;line-height:1.5;margin:0">Pick one dish you have never made before.</p>
+                <div class="track track--sm"><div class="track__fill track__fill--blue" style="--to:40%"></div></div>
+                <div class="community__foot">
+                    <span class="community__count">
+                        <span class="cluster" style="vertical-align:middle"><span class="avatar avatar--gold">RP</span><span class="avatar avatar--coral">MR</span></span>
+                        9 joined
+                    </span>
+                    <a class="btn btn--ghost btn--sm" href="{% url 'explore' %}" tabindex="-1">Join</a>
+                </div>
+            </article>
+            <article class="ccard ccard--accent ccard--green community__card reveal">
+                <div class="ccard__top">
+                    <div class="ccard__who"><span class="avatar avatar--green">PN</span><strong>Priya N.<span>7 days ago</span></strong></div>
+                    <span class="tag tag--green">Reading</span>
+                </div>
+                <h3 class="ccard__title">Read 30 pages</h3>
+                <p style="color:var(--muted);font-size:0.92rem;line-height:1.5;margin:0">A quiet evening challenge.</p>
+                <div class="track track--sm"><div class="track__fill track__fill--green" style="--to:52%"></div></div>
+                <div class="community__foot">
+                    <span class="community__count">
+                        <span class="cluster" style="vertical-align:middle"><span class="avatar avatar--coral">SC</span><span class="avatar avatar--blue">TL</span></span>
+                        21 joined
+                    </span>
+                    <a class="btn btn--ghost btn--sm" href="{% url 'explore' %}" tabindex="-1">Join</a>
+                </div>
+            </article>
+        </div>
+        <div style="margin-top:24px" class="reveal">
+            <a class="btn btn--dark" href="{% url 'explore' %}">Explore all challenges</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="foot">
+        <a class="brand" href="/"><img src="{% static 'upcrew/logo/upcrew-logo.svg' %}" alt="UpCrew" class="brand-logo"></a>
+        <p>A simple tool for finishing what you start — together.</p>
+    </footer>
+
+</div>
+
+<!-- Sticky mobile CTA -->
+<div class="mobile-cta">
+    <a class="btn btn--ghost" href="{% url 'explore' %}">Browse</a>
+    <a class="btn btn--primary" href="{% url 'signup' %}">Start a challenge</a>
+</div>
+
+<script src="{% static 'upcrew/js/app.js' %}"></script>
+</body>
+</html>

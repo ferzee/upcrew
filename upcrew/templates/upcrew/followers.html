@@ -1,0 +1,40 @@
+{% extends "upcrew/base.html" %}
+
+{% block title %}Followers | UpCrew{% endblock %}
+
+{% block content %}
+<div class="feed-header">
+    <a class="eyebrow" href="{% url 'profile' %}" data-back>Profile</a>
+    <h1>Followers</h1>
+    <p>{{ follower_count }} people follow you.</p>
+</div>
+
+{% if results %}
+    <div class="people-list">
+        {% for result in results %}
+            <article class="people-item">
+                <a class="people-item__info" href="{% url 'user-profile' username=result.user.username %}">
+                    <span class="people-avatar people-avatar--{{ result.accent }}" aria-hidden="true">{% if result.user.avatar_url %}<img src="{{ result.user.avatar_url }}" alt="{{ result.user.name }}">{% else %}{{ result.initials }}{% endif %}</span>
+                    <div>
+                        <h3>{{ result.user.name }}</h3>
+                        <p>@{{ result.user.username }}</p>
+                    </div>
+                </a>
+                <form method="post" action="{% url 'follow-toggle' username=result.user.username %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'followers' %}">
+                    <button class="{% if result.is_following %}secondary-action{% else %}primary-action{% endif %} follow-btn" type="submit">
+                        {% if result.is_following %}Unfollow{% else %}Follow back{% endif %}
+                    </button>
+                </form>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <span class="empty-state__mark" aria-hidden="true"></span>
+        <h2>No followers yet.</h2>
+        <p>Share your challenges to get people interested.</p>
+    </div>
+{% endif %}
+{% endblock %}
