@@ -15,6 +15,19 @@
     color-scheme: light;
 }
 
+[data-theme="dark"] {
+    --bg: #111316;
+    --surface: #1a1d22;
+    --surface-strong: #e8eae5;
+    --ink: #e8eae5;
+    --muted: #8a9199;
+    --line: #2d3138;
+    --shadow: 0 18px 48px rgba(0, 0, 0, 0.40);
+    --shadow-sm: 0 12px 30px rgba(0, 0, 0, 0.28);
+    --surface-2: #1e2228;
+    color-scheme: dark;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -1079,6 +1092,8 @@ h1 {
 
 .profile-card {
     display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
     gap: 18px;
     padding: 20px;
 }
@@ -1096,6 +1111,10 @@ h1 {
     box-shadow: inset 0 -9px 0 rgba(17, 19, 22, 0.2);
     font-size: 1.55rem;
     font-weight: 900;
+}
+
+.profile-card .profile-avatar {
+    margin-top: calc(0.72rem + 8px);
 }
 
 .profile-card h1 {
@@ -1218,34 +1237,81 @@ h1 {
     font-weight: 700;
 }
 
-.badge-row {
-    display: flex;
-    flex-wrap: wrap;
+.badge-grid {
+    display: grid;
     gap: 8px;
 }
 
-.badge {
-    display: inline-flex;
+.badge-card {
+    display: grid;
+    grid-template-columns: 38px 1fr;
     align-items: center;
-    min-height: 40px;
-    padding: 0 12px;
+    gap: 11px;
+    padding: 11px;
     border-radius: 8px;
-    color: var(--surface-strong);
-    background: #eef2ef;
-    font-size: 0.84rem;
+    background: #f4f7f5;
+}
+
+.badge-card__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--line);
+}
+
+.badge-card__icon::before {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+
+.badge-card--earned .badge-card__icon::before {
+    width: 10px;
+    height: 16px;
+    border-radius: 0;
+    border-right: 3px solid currentColor;
+    border-bottom: 3px solid currentColor;
+    background: transparent;
+    transform: rotate(40deg) translate(-1px, -2px);
+}
+
+.badge-card--earned.badge-card--coral .badge-card__icon { background: rgba(232, 93, 86, 0.18); color: var(--coral); }
+.badge-card--earned.badge-card--green .badge-card__icon { background: rgba(15, 159, 130, 0.16); color: var(--green); }
+.badge-card--earned.badge-card--blue  .badge-card__icon { background: rgba(47, 115, 217, 0.16); color: var(--blue); }
+
+.badge-card__label {
+    display: block;
+    font-size: 0.88rem;
     font-weight: 850;
+    color: var(--muted);
+    line-height: 1.2;
 }
 
-.badge--green {
-    background: rgba(15, 159, 130, 0.16);
+.badge-card--earned .badge-card__label {
+    color: var(--surface-strong);
 }
 
-.badge--coral {
-    background: rgba(232, 93, 86, 0.18);
+.badge-card__desc {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-weight: 600;
+    line-height: 1.35;
 }
 
-.badge--blue {
-    background: rgba(47, 115, 217, 0.16);
+.badge-card__progress {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--green);
 }
 
 .circle-avatar {
@@ -1465,7 +1531,7 @@ h1 {
 
     .profile-card {
         grid-template-columns: auto 1fr;
-        align-items: center;
+        align-items: start;
         padding: 24px;
     }
 
@@ -1511,8 +1577,8 @@ h1 {
     }
 
     .hero-image {
-        left: 32%;
-        width: 68%;
+        left: 0;
+        width: 100%;
     }
 
     .challenge-list {
@@ -1849,12 +1915,14 @@ h1 {
     border: 1.5px solid rgba(255, 255, 255, 0.3);
 }
 
-.circle-person {
+.circle-person,
+a.win-item {
     color: inherit;
     text-decoration: none;
 }
 
-a.circle-person:hover {
+a.circle-person:hover,
+a.win-item:hover {
     background: #eaede9;
 }
 
@@ -2544,5 +2612,123 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
     .auth-aside {
         display: block;
     }
+}
+
+/* ── Dark mode overrides ──────────────────────────────────────── */
+
+[data-theme="dark"] body {
+    background: var(--bg);
+}
+
+[data-theme="dark"] .topbar {
+    background: rgba(17, 19, 22, 0.92);
+}
+
+[data-theme="dark"] .section-heading a,
+[data-theme="dark"] .challenge-card__footer a,
+[data-theme="dark"] .section-heading-action {
+    background: #252830;
+    color: var(--ink);
+}
+
+[data-theme="dark"] .secondary-action {
+    background: #252830;
+    color: var(--ink);
+}
+
+[data-theme="dark"] .win-item,
+[data-theme="dark"] .circle-person,
+[data-theme="dark"] .settings-row,
+[data-theme="dark"] .badge-card {
+    background: #1e2228;
+}
+
+[data-theme="dark"] a.circle-person:hover,
+[data-theme="dark"] a.win-item:hover {
+    background: #252830;
+}
+
+[data-theme="dark"] .progress-track {
+    background: var(--line);
+}
+
+[data-theme="dark"] .field-group input,
+[data-theme="dark"] .field-group select,
+[data-theme="dark"] .field-group textarea {
+    background: #1e2228;
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+[data-theme="dark"] .delete-panel {
+    background: #1e1614;
+    border-color: rgba(180, 35, 24, 0.35);
+}
+
+[data-theme="dark"] .delete-panel p:not(.eyebrow) {
+    color: #c98a86;
+}
+
+[data-theme="dark"] .collection-tabs a.is-active {
+    color: var(--bg);
+}
+
+[data-theme="dark"] .bottom-nav {
+    background: rgba(26, 29, 34, 0.94);
+    border-color: rgba(45, 49, 56, 0.82);
+}
+
+[data-theme="dark"] .bottom-nav__item.is-active {
+    background: #252830;
+}
+
+[data-theme="dark"] .status-pill {
+    color: #111316;
+}
+
+/* ── Toggle switch ────────────────────────────────────────────── */
+
+.toggle-switch {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.toggle-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-switch__track {
+    display: block;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--line);
+    transition: background 0.2s;
+}
+
+.toggle-switch__track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s;
+}
+
+.toggle-switch input:checked + .toggle-switch__track {
+    background: var(--green);
+}
+
+.toggle-switch input:checked + .toggle-switch__track::after {
+    transform: translateX(18px);
 }
 

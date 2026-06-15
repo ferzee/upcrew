@@ -52,6 +52,28 @@
     </article>
 </section>
 
+{% if earned_badges %}
+<section class="panel" aria-labelledby="badges-heading" style="margin-bottom: 24px;">
+    <div class="section-heading section-heading--compact">
+        <div>
+            <p class="eyebrow">Badges</p>
+            <h2 id="badges-heading">Momentum</h2>
+        </div>
+    </div>
+    <div class="badge-grid">
+        {% for badge in earned_badges %}
+            <div class="badge-card badge-card--earned badge-card--{{ badge.tone }}">
+                <span class="badge-card__icon" aria-hidden="true"></span>
+                <div class="badge-card__text">
+                    <span class="badge-card__label">{{ badge.label }}</span>
+                    <span class="badge-card__desc">{{ badge.description }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 {% if challenge_cards %}
     <section aria-labelledby="challenges-heading">
         <div class="section-heading">

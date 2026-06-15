@@ -12,6 +12,7 @@ class User(AbstractUser):
     display_name = models.CharField(max_length=120, blank=True)
     bio = models.TextField(blank=True)
     avatar_url = models.URLField(blank=True)
+    dark_mode = models.BooleanField(default=False)
 
     @property
     def name(self):

@@ -83,6 +83,46 @@
     })();
     </script>
 
+    {% if not can_edit_challenge %}
+        <form class="delete-panel" id="leave-challenge-form" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="leave">
+            <div>
+                <p class="eyebrow">Exit</p>
+                <h2>Leave this challenge</h2>
+                <p>This removes you from the challenge and deletes your progress. You can rejoin if it is still public.</p>
+            </div>
+            <button
+                class="danger-action"
+                type="button"
+                data-dialog-open="leave-confirm-dialog"
+                data-delete-form="leave-challenge-form"
+                data-confirm-message="Leave this challenge?"
+            >
+                Leave challenge
+            </button>
+            <noscript>
+                <button class="danger-action" type="submit">Leave challenge</button>
+            </noscript>
+        </form>
+
+        <dialog class="confirm-dialog" id="leave-confirm-dialog" aria-labelledby="leave-dialog-heading">
+            <div class="confirm-dialog__body">
+                <p class="eyebrow">Confirm</p>
+                <h2 id="leave-dialog-heading">Leave this challenge?</h2>
+                <p>Your progress in {{ challenge.title }} will be removed. You can rejoin if it is still public.</p>
+                <div class="confirm-dialog__actions">
+                    <form method="dialog">
+                        <button class="secondary-action" type="submit">Stay in</button>
+                    </form>
+                    <button class="danger-action" type="submit" form="leave-challenge-form">
+                        Leave challenge
+                    </button>
+                </div>
+            </div>
+        </dialog>
+    {% endif %}
+
     {% if can_edit_challenge %}
         <form class="challenge-form manage-panel" method="post" novalidate>
             {% csrf_token %}

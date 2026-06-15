@@ -1,0 +1,97 @@
+{% extends "upcrew/base.html" %}
+
+{% block title %}Settings | UpCrew{% endblock %}
+
+{% block content %}
+<section class="form-header" aria-labelledby="settings-heading">
+    <a class="eyebrow" href="{% url 'profile' %}" data-back>Profile</a>
+    <h1 id="settings-heading">Settings.</h1>
+    <p>Manage your preferences and account.</p>
+</section>
+
+<div class="manage-layout">
+    <section class="panel manage-panel" aria-labelledby="appearance-heading">
+        <div class="section-heading section-heading--compact">
+            <div>
+                <p class="eyebrow">Appearance</p>
+                <h2 id="appearance-heading">Display</h2>
+            </div>
+        </div>
+
+        <form method="post" id="appearance-form">
+            {% csrf_token %}
+            <div class="settings-list">
+                <div class="settings-row">
+                    <span>Dark mode</span>
+                    <label class="toggle-switch" aria-label="Toggle dark mode">
+                        <input type="checkbox" name="dark_mode" {% if user.dark_mode %}checked{% endif %} onchange="this.form.submit()">
+                        <span class="toggle-switch__track" aria-hidden="true"></span>
+                    </label>
+                </div>
+            </div>
+            <noscript>
+                <div style="margin-top: 12px;">
+                    <button class="secondary-action" type="submit">Save</button>
+                </div>
+            </noscript>
+        </form>
+    </section>
+
+    <section class="panel manage-panel" aria-labelledby="security-heading">
+        <div class="section-heading section-heading--compact">
+            <div>
+                <p class="eyebrow">Security</p>
+                <h2 id="security-heading">Password &amp; sign out</h2>
+            </div>
+        </div>
+        <div class="settings-list">
+            <a class="settings-row" href="{% url 'password-change' %}">
+                <span>Change password</span>
+                <strong style="color:var(--green);">→</strong>
+            </a>
+        </div>
+        <form method="post" action="{% url 'logout' %}" style="margin-top: 12px;">
+            {% csrf_token %}
+            <button class="secondary-action" type="submit" style="width: 100%;">Sign out</button>
+        </form>
+    </section>
+
+    <section class="delete-panel" aria-labelledby="danger-heading">
+        <p class="eyebrow">Danger zone</p>
+        <h2 id="danger-heading">Delete account</h2>
+        <p>This permanently removes your account, all your challenges, and your progress. It cannot be undone.</p>
+
+        <form method="post" action="{% url 'account-delete' %}" id="delete-account-form" style="margin-top: 4px;">
+            {% csrf_token %}
+            <button
+                class="danger-action"
+                type="button"
+                data-dialog-open="delete-account-dialog"
+                data-delete-form="delete-account-form"
+                data-confirm-message="Delete your account permanently?"
+            >
+                Delete my account
+            </button>
+            <noscript>
+                <button class="danger-action" type="submit" style="margin-top: 8px;">Delete my account</button>
+            </noscript>
+        </form>
+    </section>
+</div>
+
+<dialog class="confirm-dialog" id="delete-account-dialog" aria-labelledby="delete-account-heading">
+    <div class="confirm-dialog__body">
+        <p class="eyebrow">Confirm</p>
+        <h2 id="delete-account-heading">Delete your account?</h2>
+        <p>Your account, all challenges, and all progress will be permanently removed. This cannot be undone.</p>
+        <div class="confirm-dialog__actions">
+            <form method="dialog">
+                <button class="secondary-action" type="submit">Keep account</button>
+            </form>
+            <button class="danger-action" type="submit" form="delete-account-form">
+                Delete account
+            </button>
+        </div>
+    </div>
+</dialog>
+{% endblock %}

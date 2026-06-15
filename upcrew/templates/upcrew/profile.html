@@ -56,13 +56,13 @@
 
             <div class="win-list">
                 {% for win in recent_wins %}
-                    <article class="win-item">
+                    <a class="win-item" href="{% url 'challenge-update' public_id=win.public_id %}">
                         <span class="win-check" aria-hidden="true"></span>
                         <div>
                             <h3>{{ win.title }}</h3>
                             <p>{{ win.meta }}</p>
                         </div>
-                    </article>
+                    </a>
                 {% empty %}
                     <p class="empty-hint">Completed challenges will appear here.</p>
                 {% endfor %}
@@ -77,11 +77,18 @@
                 </div>
             </div>
 
-            <div class="badge-row">
+            <div class="badge-grid">
                 {% for badge in badges %}
-                    <span class="badge badge--{{ badge.tone }}">{{ badge.label }}</span>
-                {% empty %}
-                    <p class="empty-hint">Complete challenges to earn badges.</p>
+                    <div class="badge-card{% if badge.earned %} badge-card--earned{% endif %} badge-card--{{ badge.tone }}">
+                        <span class="badge-card__icon" aria-hidden="true"></span>
+                        <div class="badge-card__text">
+                            <span class="badge-card__label">{{ badge.label }}</span>
+                            <span class="badge-card__desc">{{ badge.description }}</span>
+                            {% if not badge.earned and badge.progress %}
+                                <span class="badge-card__progress">{{ badge.progress.0 }} / {{ badge.progress.1 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
                 {% endfor %}
             </div>
         </section>
@@ -113,35 +120,25 @@
             {% endif %}
         </section>
 
-        <section class="panel" aria-labelledby="preferences-heading">
+        <section class="panel" aria-labelledby="account-heading">
             <div class="section-heading section-heading--compact">
                 <div>
                     <p class="eyebrow">Account</p>
-                    <h2 id="preferences-heading">Rhythm</h2>
+                    <h2 id="account-heading">Quick actions</h2>
                 </div>
             </div>
 
             <div class="settings-list">
-                <div class="settings-row">
-                    <span>Weekly focus</span>
-                    <strong>3 challenges</strong>
-                </div>
-                <div class="settings-row">
-                    <span>Share default</span>
-                    <strong>Friends</strong>
-                </div>
-                <div class="settings-row">
-                    <span>Check-in time</span>
-                    <strong>19:30</strong>
-                </div>
+                <a class="settings-row" href="{% url 'settings' %}" style="text-decoration:none;">
+                    <span>Settings</span>
+                    <strong style="color:var(--green);">Open →</strong>
+                </a>
             </div>
 
-            {% if user.is_authenticated %}
             <form method="post" action="{% url 'logout' %}" style="margin-top: 12px;">
                 {% csrf_token %}
                 <button class="secondary-action" type="submit" style="width: 100%;">Sign out</button>
             </form>
-            {% endif %}
         </section>
     </div>
 </section>

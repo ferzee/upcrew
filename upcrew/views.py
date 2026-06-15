@@ -1,4 +1,4 @@
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
@@ -135,6 +135,7 @@ def challenge_update(request, public_id):
             challenge_form = ChallengeForm(request.POST, instance=challenge)
             if challenge_form.is_valid():
                 challenge_form.save()
+                award_badges(user)
                 return redirect('dashboard')
 
         if action == 'save_progress':
@@ -156,6 +157,12 @@ def challenge_update(request, public_id):
             participation.completed_at = None
             participation.save(update_fields=['status', 'completed_at', 'updated_at'])
             return redirect('challenge-update', public_id=challenge.public_id)
+
+        if action == 'leave':
+            if can_edit_challenge:
+                raise PermissionDenied
+            participation.delete()
+            return redirect('dashboard')
 
         if action == 'delete':
             if not can_edit_challenge:
@@ -357,6 +364,28 @@ def profile_edit(request):
 
 
 @login_required
+def settings_page(request):
+    if request.method == 'POST':
+        dark_mode = request.POST.get('dark_mode') == 'on'
+        request.user.dark_mode = dark_mode
+        request.user.save(update_fields=['dark_mode'])
+        return redirect('settings')
+    return render(request, 'upcrew/settings.html', {
+        'active_nav': 'profile',
+    })
+
+
+@login_required
+def account_delete(request):
+    if request.method == 'POST':
+        user = request.user
+        logout(request)
+        user.delete()
+        return redirect('dashboard')
+    return redirect('settings')
+
+
+@login_required
 def feed(request):
     user = request.user
     following_ids = list(
@@ -497,6 +526,7 @@ def user_profile(request, username):
         'completed_count': completed_count,
         'created_count': created_count,
         'challenge_cards': challenge_cards,
+        'earned_badges': [b for b in _user_badges(profile_user) if b['earned']],
     }
     return render(request, 'upcrew/user_profile.html', context)
 
@@ -764,6 +794,7 @@ def _recent_wins(user):
         {
             'title': participation.challenge.title,
             'meta': participation.result_metric or 'Completed',
+            'public_id': participation.challenge.public_id,
         }
         for participation in wins
     ]
@@ -821,13 +852,40 @@ def _following_circle(user):
 
 
 def _user_badges(user):
-    earned = set(
+    earned_slugs = set(
         UserBadge.objects.filter(user=user).values_list('slug', flat=True)
     )
+
+    completed = ChallengeParticipation.objects.filter(
+        user=user, status=ChallengeParticipation.Status.COMPLETED,
+    ).count()
+    joined_others = ChallengeParticipation.objects.filter(
+        user=user,
+    ).exclude(challenge__creator=user).count()
+    created = Challenge.objects.filter(creator=user).count()
+    has_public = Challenge.objects.filter(
+        creator=user, visibility=Challenge.Visibility.PUBLIC,
+    ).exists()
+
+    progress_map = {
+        'first_finish': (min(completed, 1), 1),
+        'hat_trick':    (min(completed, 3), 3),
+        'ten_done':     (min(completed, 10), 10),
+        'social':       (min(joined_others, 5), 5),
+        'creator':      (min(created, 3), 3),
+        'go_public':    (1 if has_public else 0, 1),
+    }
+
     return [
-        {'label': BADGE_MAP[slug]['label'], 'tone': BADGE_MAP[slug]['tone']}
-        for slug in earned
-        if slug in BADGE_MAP
+        {
+            'slug':        b['slug'],
+            'label':       b['label'],
+            'description': b['description'],
+            'tone':        b['tone'],
+            'earned':      b['slug'] in earned_slugs,
+            'progress':    progress_map.get(b['slug']),
+        }
+        for b in BADGE_REGISTRY
     ]
 
 
